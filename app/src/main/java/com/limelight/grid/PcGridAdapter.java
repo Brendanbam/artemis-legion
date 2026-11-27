@@ -77,25 +77,16 @@ public class PcGridAdapter extends GenericGridAdapter<PcView.ComputerObject> {
         TextView statusView = parentView.findViewById(R.id.rentalPcStatus);
         if (statusView != null) {
             statusView.setText(status);
+            int dotColor = !online ? R.color.rental_offline
+                    : obj.details.pairState == PairingManager.PairState.NOT_PAIRED ? R.color.rental_amber
+                    : R.color.rental_online;
             statusView.setCompoundDrawablesWithIntrinsicBounds(
-                    com.limelight.rentals.RentalUi.statusDot(context, online), null, null, null);
+                    com.limelight.rentals.RentalUi.statusDot(context, dotColor), null, null, null);
         }
         parentView.setContentDescription(context.getString(R.string.rental_pc_card_desc, obj.details.name, status));
 
-        if (obj.details.state == ComputerDetails.State.OFFLINE) {
-            overlayView.setImageResource(R.drawable.ic_pc_offline);
-            overlayView.setAlpha(0.6f);
-            overlayView.setVisibility(View.VISIBLE);
-        }
-        // We must check if the status is exactly online and unpaired
-        // to avoid colliding with the loading spinner when status is unknown
-        else if (online && obj.details.pairState == PairingManager.PairState.NOT_PAIRED) {
-            overlayView.setImageResource(R.drawable.ic_lock);
-            overlayView.setAlpha(1.0f);
-            overlayView.setVisibility(View.VISIBLE);
-        }
-        else {
-            overlayView.setVisibility(View.GONE);
-        }
+        // The status line (with its coloured dot) already says offline / not paired,
+        // so no icon is stamped over the sketch.
+        overlayView.setVisibility(View.GONE);
     }
 }

@@ -24,7 +24,7 @@
             android:id="@+id/rentalSlip"
             android:layout_width="560dp"
             android:layout_height="wrap_content"
-            android:background="@drawable/rental_paper_slip"
+            android:background="@drawable/rental_paper_slip_bg"
             android:orientation="vertical"
             android:paddingLeft="30dp"
             android:paddingTop="22dp"

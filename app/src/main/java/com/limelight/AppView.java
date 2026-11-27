@@ -402,13 +402,10 @@ public class AppView extends AppCompatActivity implements RentalShelfAdapter.Lis
         if (profilesButton == null) {
             return;
         }
+        // Friday Night Rentals: always show a labelled Profiles button
         String activeProfileName = ProfilesManager.getInstance().getActiveName();
-        if (activeProfileName.isEmpty()) {
-            profilesButton.shrink();
-        } else {
-            profilesButton.setText(activeProfileName);
-            profilesButton.extend();
-        }
+        profilesButton.setText(activeProfileName.isEmpty() ? getString(R.string.rental_profiles) : activeProfileName);
+        profilesButton.extend();
     }
 
     @Override

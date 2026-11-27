@@ -41,11 +41,15 @@ public final class RentalUi {
     }
 
     public static Drawable statusDot(Context context, boolean online) {
+        return statusDot(context, online ? R.color.rental_online : R.color.rental_offline);
+    }
+
+    public static Drawable statusDot(Context context, int colorRes) {
         GradientDrawable dot = new GradientDrawable();
         dot.setShape(GradientDrawable.OVAL);
         int size = Math.round(12 * context.getResources().getDisplayMetrics().density);
         dot.setSize(size, size);
-        dot.setColor(context.getResources().getColor(online ? R.color.rental_online : R.color.rental_offline));
+        dot.setColor(context.getResources().getColor(colorRes));
         return dot;
     }
 

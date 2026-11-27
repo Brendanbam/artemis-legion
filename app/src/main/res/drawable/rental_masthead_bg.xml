@@ -1,3 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
-    android:src="@drawable/rental_paper_tile" android:tileMode="repeat" />
+<!-- Texture layers use a 1dp intrinsic size + gravity=fill so the bitmap never sets a view's minimum size -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="1dp" android:height="1dp" android:gravity="fill">
+        <bitmap android:src="@drawable/rental_paper_tile" android:tileMode="repeat" />
+    </item>
+</layer-list>

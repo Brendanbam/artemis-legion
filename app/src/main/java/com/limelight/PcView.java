@@ -283,22 +283,27 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
             return;
         }
         android.widget.GridView grid = (android.widget.GridView) pcListView;
-        int width = grid.getWidth() - grid.getPaddingLeft() - grid.getPaddingRight();
+        int width = grid.getWidth();
         if (width <= 0) {
             return;
         }
         int count = Math.max(1, pcGridAdapter.getCount());
         float density = getResources().getDisplayMetrics().density;
-        int maxSingle = (int) (560 * density);
+        int spacing = (int) (16 * density);
+        int maxCol = (int) (560 * density);
         int minCol = (int) (300 * density);
-        int col;
-        if (count == 1) {
-            col = Math.min(width, maxSingle);
-        } else {
-            int perRow = Math.max(1, Math.min(count, width / minCol));
-            col = Math.min(width / perRow - (int) (12 * density), maxSingle);
-        }
+        int perRow = Math.max(1, Math.min(count, (width + spacing) / (minCol + spacing)));
+        int col = Math.min(maxCol, (width - spacing * (perRow - 1)) / perRow);
+        // Explicit columns + side padding so one PC sits dead centre and several share the row evenly
+        int used = col * perRow + spacing * (perRow - 1);
+        int side = Math.max(0, (width - used) / 2);
+        grid.setStretchMode(android.widget.GridView.NO_STRETCH);
+        grid.setHorizontalSpacing(spacing);
+        grid.setNumColumns(perRow);
         grid.setColumnWidth(col);
+        if (grid.getPaddingLeft() != side || grid.getPaddingRight() != side) {
+            grid.setPadding(side, grid.getPaddingTop(), side, grid.getPaddingBottom());
+        }
     }
 
     private void refreshCounterState() {
@@ -504,13 +509,10 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         if (profilesButton == null) {
             return;
         }
+        // Friday Night Rentals: always show a labelled Profiles button
         String activeProfileName = ProfilesManager.getInstance().getActiveName();
-        if (activeProfileName.isEmpty()) {
-            profilesButton.shrink();
-        } else {
-            profilesButton.setText(activeProfileName);
-            profilesButton.extend();
-        }
+        profilesButton.setText(activeProfileName.isEmpty() ? getString(R.string.rental_profiles) : activeProfileName);
+        profilesButton.extend();
     }
 
     @Override
