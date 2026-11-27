@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One slot on the shelf. The case body is sized from code (RentalShelfAdapter). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="match_parent"
+    android:clipChildren="false">
+
+    <FrameLayout
+        android:id="@+id/rentalCaseBody"
+        android:layout_width="200dp"
+        android:layout_height="280dp"
+        android:layout_gravity="bottom|center_horizontal"
+        android:clickable="true"
+        android:focusable="true"
+        android:foreground="@drawable/rental_focus_selector"
+        android:nextFocusDown="@+id/rentalPlayButton">
+
+        <!-- Black backing so letterboxed covers keep their aspect ratio inside the case window -->
+        <View
+            android:id="@+id/rentalCaseBacking"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#0B0806" />
+
+        <!-- Real host artwork (grid_image keeps "Create shortcut" working from the context menu) -->
+        <ImageView
+            android:id="@+id/grid_image"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter" />
+
+        <!-- Cream paper insert, shown when the host has no artwork -->
+        <TextView
+            android:id="@+id/grid_text"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/rental_paper_bg"
+            android:ellipsize="end"
+            android:fontFamily="@font/rental_slab_bold_italic"
+            android:gravity="center"
+            android:importantForAccessibility="no"
+            android:maxLines="5"
+            android:padding="12dp"
+            android:textColor="@color/rental_ink"
+            android:textSize="24sp" />
+
+        <!-- Worn plastic case on top of the cover -->
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="fitXY"
+            android:src="@drawable/rental_case_frame" />
+
+        <!-- Rental sticker lives on the case frame, never on the cover art itself -->
+        <TextView
+            android:id="@+id/rentalCaseSticker"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|right"
+            android:background="@drawable/rental_sticker_bg"
+            android:fontFamily="@font/rental_type_bold"
+            android:gravity="center"
+            android:importantForAccessibility="no"
+            android:includeFontPadding="false"
+            android:lineSpacingMultiplier="0.9"
+            android:paddingLeft="5dp"
+            android:paddingTop="3dp"
+            android:paddingRight="5dp"
+            android:paddingBottom="3dp"
+            android:rotation="10"
+            android:text="@string/rental_sticker"
+            android:textColor="@color/rental_ink"
+            android:textSize="8sp" />
+
+        <!-- Running indicator: only on the title that is actually running -->
+        <TextView
+            android:id="@+id/rentalCaseRunning"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:background="@drawable/rental_red_button"
+            android:drawableLeft="@drawable/rental_ic_play_small"
+            android:drawablePadding="6dp"
+            android:fontFamily="@font/rental_type_bold"
+            android:gravity="center_vertical"
+            android:importantForAccessibility="no"
+            android:paddingLeft="10dp"
+            android:paddingTop="4dp"
+            android:paddingRight="12dp"
+            android:paddingBottom="4dp"
+            android:text="@string/rental_now_playing"
+            android:textColor="@color/rental_cream"
+            android:textSize="11sp"
+            android:visibility="gone" />
+    </FrameLayout>
+</FrameLayout>

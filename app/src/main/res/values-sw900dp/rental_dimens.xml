@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Larger layouts (tablets in landscape, big TVs at low density) get couch-distance sizes -->
+<resources>
+    <dimen name="rental_safe_h">48dp</dimen>
+    <dimen name="rental_safe_v">20dp</dimen>
+    <dimen name="rental_masthead_h">58dp</dimen>
+    <dimen name="rental_brand_size">32sp</dimen>
+    <dimen name="rental_title_size">44sp</dimen>
+    <dimen name="rental_label_size">14sp</dimen>
+    <dimen name="rental_body_size">19sp</dimen>
+    <dimen name="rental_value_size">26sp</dimen>
+    <dimen name="rental_button_size">36sp</dimen>
+    <dimen name="rental_slip_button_size">28sp</dimen>
+    <dimen name="rental_ticket_h">132dp</dimen>
+    <dimen name="rental_plank_h">64dp</dimen>
+    <dimen name="rental_sign_size">40sp</dimen>
+</resources>

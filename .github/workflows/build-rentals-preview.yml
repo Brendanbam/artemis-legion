@@ -1,0 +1,62 @@
+name: Build Friday Night Rentals preview
+
+# Preview-only build. Never publishes a GitHub Release, never uses the
+# production keystore, and never runs for main, so Obtainium keeps following
+# the production workflow (build-legion.yml) untouched.
+on:
+  push:
+    branches: [ 'preview/**' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      LEGION_BUILD: ${{ github.run_number }}
+
+    steps:
+      - name: Checkout (with moonlight-common-c submodules)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Install NDK
+        timeout-minutes: 8
+        run: |
+          SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -n1)
+          yes | "$SDKM" --licenses > /dev/null || true
+          if [ -d "$ANDROID_HOME/ndk/27.0.12077973" ]; then echo "NDK already installed"; exit 0; fi
+          yes | "$SDKM" --install "ndk;27.0.12077973" > /dev/null
+
+      - name: Build preview APK (debug-signed, separate application ID)
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleNonRoot_gameRentalsPreview -PlegionBuild=${LEGION_BUILD} --stacktrace
+
+      - name: Verify application ID differs from production
+        run: |
+          APK=$(find app/build/outputs/apk/nonRoot_game/rentalsPreview -name "*arm64-v8a*.apk" | head -n1)
+          test -n "$APK"
+          AAPT=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n1)
+          PKG=$("$AAPT" dump badging "$APK" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+          LABEL=$("$AAPT" dump badging "$APK" | sed -n "s/^application-label:'\(.*\)'/\1/p")
+          echo "Package: $PKG  Label: $LABEL"
+          test "$PKG" = "com.limelight.legion.rentals"
+          mkdir -p out
+          cp "$APK" "out/ArtemisRentalsPreview-${LEGION_BUILD}-arm64-v8a.apk"
+
+      - name: Upload preview APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ArtemisRentalsPreview-arm64
+          path: out/*.apk

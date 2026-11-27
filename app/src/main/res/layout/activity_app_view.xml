@@ -1,47 +1,300 @@
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Friday Night Rentals: the game shelf for one host -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rentalShelfRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#1A0F0A"
     tools:context=".AppView">
 
-    <FrameLayout
-        android:id="@+id/appFragmentContainer"
-        android:layout_width="fill_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@+id/appListText"
-        android:layout_alignParentStart="true"
-        android:layout_alignParentLeft="true"
-        android:layout_alignParentEnd="true"
-        android:layout_alignParentRight="true"
-        android:layout_alignParentBottom="true"
-        android:gravity="center" >
-    </FrameLayout>
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:src="@drawable/rental_shop_backdrop" />
 
-    <TextView
-        android:id="@+id/appListText"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignParentTop="true"
-        android:layout_centerHorizontal="true"
-        android:gravity="center"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp"
-        android:preferKeepClear="true"
-        android:textSize="28sp" />
+    <LinearLayout
+        android:id="@+id/rentalShelfContent"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-        android:id="@+id/profilesButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true"
-        android:layout_alignParentEnd="true"
-        android:layout_alignParentRight="true"
-        android:layout_marginBottom="24dp"
-        android:layout_marginEnd="24dp"
-        android:layout_marginRight="24dp"
-        android:contentDescription="@string/profile_manager_choose_profile"
-        android:layout_margin="16dp"
-        app:icon="@drawable/ic_profiles" />
+        <include layout="@layout/rental_masthead" />
 
-</RelativeLayout>
+        <!-- Shelf area: cases stand on the burgundy shelf edge -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipChildren="false">
+
+            <com.limelight.rentals.RentalShelfView
+                android:id="@+id/rentalShelf"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginBottom="@dimen/rental_plank_h"
+                android:contentDescription="@string/rental_shelf_title"
+                android:descendantFocusability="afterDescendants"
+                android:paddingTop="10dp" />
+
+            <LinearLayout
+                android:id="@+id/rentalShelfPlank"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/rental_plank_h"
+                android:layout_gravity="bottom"
+                android:background="@drawable/rental_plank_bg"
+                android:elevation="2dp"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/rental_safe_h"
+                android:paddingRight="@dimen/rental_safe_h">
+                <View android:layout_width="0dp" android:layout_height="16dp"
+                    android:layout_weight="1" android:background="@drawable/rental_cream_stripes" />
+                <TextView
+                    style="@style/RentalText.Display"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="18dp"
+                    android:layout_marginRight="18dp"
+                    android:importantForAccessibility="no"
+                    android:singleLine="true"
+                    android:text="@string/rental_shelf_title"
+                    android:textColor="@color/rental_cream"
+                    android:textSize="@dimen/rental_sign_size" />
+                <View android:layout_width="0dp" android:layout_height="16dp"
+                    android:layout_weight="1" android:background="@drawable/rental_cream_stripes" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/rentalEmptyLibrary"
+                style="@style/RentalText.Body"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginLeft="@dimen/rental_safe_h"
+                android:layout_marginRight="@dimen/rental_safe_h"
+                android:background="@drawable/rental_paper_bg"
+                android:gravity="center"
+                android:padding="18dp"
+                android:text="@string/rental_empty_library"
+                android:visibility="gone" />
+
+            <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+                android:id="@+id/profilesButton"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:layout_gravity="top|right"
+                android:layout_marginTop="10dp"
+                android:layout_marginRight="@dimen/rental_safe_h"
+                android:contentDescription="@string/profile_manager_choose_profile"
+                android:elevation="30dp"
+                android:fontFamily="@font/rental_slab_bold"
+                android:foreground="@drawable/rental_focus_selector"
+                android:nextFocusDown="@id/rentalShelf"
+                android:textColor="@color/rental_cream"
+                app:backgroundTint="@color/rental_burgundy"
+                app:icon="@drawable/ic_profiles"
+                app:iconTint="@color/rental_cream" />
+        </FrameLayout>
+
+        <!-- Checkout ticket -->
+        <LinearLayout
+            android:id="@+id/rentalTicket"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="@dimen/rental_safe_h"
+            android:layout_marginTop="8dp"
+            android:layout_marginRight="@dimen/rental_safe_h"
+            android:layout_marginBottom="@dimen/rental_safe_v"
+            android:background="@drawable/rental_paper_card"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/rental_ticket_h"
+            android:orientation="horizontal"
+            android:paddingLeft="16dp"
+            android:paddingTop="8dp"
+            android:paddingRight="12dp"
+            android:paddingBottom="8dp">
+
+            <LinearLayout
+                android:id="@+id/rentalTicketStamp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:importantForAccessibility="noHideDescendants">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/rental_stamp_bg"
+                    android:fontFamily="@font/rental_slab_bold_italic"
+                    android:gravity="center"
+                    android:lineSpacingMultiplier="0.9"
+                    android:padding="6dp"
+                    android:rotation="-4"
+                    android:text="@string/rental_stamp"
+                    android:textColor="@color/rental_red_dark"
+                    android:textSize="13sp" />
+                <TextView
+                    style="@style/RentalText.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/rental_est" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/rentalTicketStampDivider"
+                android:layout_width="2dp"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="14dp"
+                android:layout_marginRight="14dp"
+                android:background="@color/rental_ink_soft" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <!-- Title column -->
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1.6"
+                        android:orientation="vertical">
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+                            <TextView
+                                style="@style/RentalText.Label"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/rental_now_browsing" />
+                            <TextView
+                                android:id="@+id/rentalTicketRunning"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginLeft="8dp"
+                                android:background="@drawable/rental_stamp_bg"
+                                android:fontFamily="@font/rental_type_bold"
+                                android:paddingLeft="6dp"
+                                android:paddingRight="6dp"
+                                android:text="@string/rental_now_playing"
+                                android:textColor="@color/rental_red"
+                                android:textSize="@dimen/rental_label_size"
+                                android:visibility="gone" />
+                        </LinearLayout>
+                        <TextView
+                            android:id="@+id/rentalTicketTitle"
+                            style="@style/RentalText.Display"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:autoSizeMaxTextSize="@dimen/rental_title_size"
+                            android:autoSizeMinTextSize="16sp"
+                            android:autoSizeTextType="uniform"
+                            android:accessibilityLiveRegion="polite"
+                            android:ellipsize="end"
+                            android:maxLines="2"
+                            android:lineSpacingMultiplier="0.9" />
+                    </LinearLayout>
+
+                    <View
+                        android:id="@+id/rentalTicketHostDivider"
+                        android:layout_width="2dp"
+                        android:layout_height="46dp"
+                        android:layout_marginLeft="12dp"
+                        android:layout_marginRight="12dp"
+                        android:background="@color/rental_ink_soft" />
+
+                    <LinearLayout
+                        android:id="@+id/rentalTicketHostColumn"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+                        <TextView
+                            style="@style/RentalText.Label"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/rental_stream_from" />
+                        <TextView
+                            android:id="@+id/rentalTicketHost"
+                            style="@style/RentalText.Value"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:drawableLeft="@drawable/rental_ic_monitor"
+                            android:drawablePadding="8dp"
+                            android:drawableTint="@color/rental_ink"
+                            android:ellipsize="end"
+                            android:gravity="center_vertical"
+                            android:singleLine="true" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="2dp"
+                        android:layout_height="46dp"
+                        android:layout_marginLeft="12dp"
+                        android:layout_marginRight="12dp"
+                        android:background="@color/rental_ink_soft" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+                        <TextView
+                            style="@style/RentalText.Label"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/rental_display" />
+                        <TextView
+                            android:id="@+id/rentalTicketDisplay"
+                            style="@style/RentalText.Value"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:singleLine="true" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="6dp"
+                    android:layout_marginBottom="6dp"
+                    android:background="@color/rental_ink_soft" />
+
+                <include
+                    layout="@layout/rental_hints"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/rentalPlayButton"
+                style="@style/RentalButton.Red"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="14dp"
+                android:drawableLeft="@drawable/rental_ic_play"
+                android:drawablePadding="12dp"
+                android:minWidth="150dp"
+                android:text="@string/rental_play" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <include
+        layout="@layout/rental_checkout_slip"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+</FrameLayout>

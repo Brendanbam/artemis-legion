@@ -116,6 +116,15 @@ public class AppGridAdapter extends GenericGridAdapter<AppView.AppObject> {
         setLayoutId(getLayoutIdForPreferences(prefs));
     }
 
+    /**
+     * Friday Night Rentals: load a cover into a rental case using the shared asset loader
+     * (memory cache, disk cache, then the host). The text view is the paper insert that is
+     * shown when the host has no artwork.
+     */
+    public void populateRentalCover(AppView.AppObject obj, ImageView imgView, TextView txtView) {
+        loader.populateImageView(obj.app, imgView, txtView);
+    }
+
     public void cancelQueuedOperations() {
         loader.cancelForegroundLoads();
         loader.cancelBackgroundLoads();

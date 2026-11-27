@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="RentalText" parent="">
+        <item name="android:textColor">@color/rental_ink</item>
+        <item name="android:fontFamily">@font/rental_slab_bold</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <!-- Big italic slab used for titles ("Valheim", "Choose a PC") -->
+    <style name="RentalText.Display">
+        <item name="android:fontFamily">@font/rental_slab_bold_italic</item>
+        <item name="android:textSize">@dimen/rental_title_size</item>
+    </style>
+    <!-- Small spaced typewriter caps for labels: never placed on heavy texture -->
+    <style name="RentalText.Label">
+        <item name="android:fontFamily">@font/rental_type_bold</item>
+        <item name="android:textSize">@dimen/rental_label_size</item>
+        <item name="android:letterSpacing">0.12</item>
+        <item name="android:textColor">@color/rental_ink_soft</item>
+    </style>
+    <style name="RentalText.Body">
+        <item name="android:fontFamily">@font/rental_slab_medium</item>
+        <item name="android:textSize">@dimen/rental_body_size</item>
+    </style>
+    <style name="RentalText.Value">
+        <item name="android:textSize">@dimen/rental_value_size</item>
+    </style>
+
+    <style name="RentalButton.Red" parent="">
+        <item name="android:background">@drawable/rental_red_button</item>
+        <item name="android:foreground">@drawable/rental_focus_selector</item>
+        <item name="android:textColor">@color/rental_cream</item>
+        <item name="android:fontFamily">@font/rental_slab_bold_italic</item>
+        <item name="android:textSize">@dimen/rental_button_size</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:focusable">true</item>
+        <item name="android:clickable">true</item>
+        <item name="android:paddingLeft">22dp</item>
+        <item name="android:paddingRight">22dp</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <style name="RentalButton.Slip" parent="">
+        <item name="android:background">@drawable/rental_slip_button</item>
+        <item name="android:foreground">@drawable/rental_focus_selector</item>
+        <item name="android:textColor">@color/rental_slip_button_text</item>
+        <item name="android:fontFamily">@font/rental_slab_bold_italic</item>
+        <item name="android:textSize">@dimen/rental_slip_button_size</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:focusable">true</item>
+        <item name="android:clickable">true</item>
+        <item name="android:minHeight">58dp</item>
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <!-- Plaque buttons: "+ Add PC", Settings, Help -->
+    <style name="RentalButton.Plaque" parent="">
+        <item name="android:background">@drawable/rental_paper_bg</item>
+        <item name="android:foreground">@drawable/rental_focus_selector</item>
+        <item name="android:textColor">@color/rental_ink</item>
+        <item name="android:fontFamily">@font/rental_slab_bold_italic</item>
+        <item name="android:textSize">@dimen/rental_plaque_size</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:focusable">true</item>
+        <item name="android:clickable">true</item>
+        <item name="android:paddingLeft">18dp</item>
+        <item name="android:paddingRight">18dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <!-- The equipment binder: cream page, dark readable rows, amber focus corners -->
+    <style name="RentalSettingsTheme" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:statusBarColor">#2B1810</item>
+        <item name="android:navigationBarColor">#2B1810</item>
+        <item name="android:windowBackground">@color/rental_burgundy_dark</item>
+        <item name="android:colorBackground">@color/rental_cream</item>
+        <item name="android:textColorPrimary">@color/rental_ink</item>
+        <item name="android:textColorSecondary">@color/rental_ink_soft</item>
+        <item name="android:textColorTertiary">@color/rental_ink_soft</item>
+        <item name="colorPrimary">@color/rental_burgundy</item>
+        <item name="colorPrimaryDark">@color/rental_burgundy_dark</item>
+        <item name="colorAccent">@color/rental_burgundy</item>
+        <item name="colorControlActivated">@color/rental_red</item>
+        <item name="colorControlNormal">@color/rental_ink_soft</item>
+        <item name="android:selectableItemBackground">@drawable/rental_row_selector</item>
+        <item name="selectableItemBackground">@drawable/rental_row_selector</item>
+        <item name="android:listDivider">@color/rental_cream_dark</item>
+        <item name="alertDialogTheme">@style/RentalDialogTheme</item>
+        <item name="android:alertDialogTheme">@style/RentalDialogTheme</item>
+    </style>
+
+    <style name="RentalDialogTheme" parent="Theme.AppCompat.Light.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/rental_paper_bg</item>
+        <item name="colorAccent">@color/rental_burgundy</item>
+        <item name="android:textColorPrimary">@color/rental_ink</item>
+    </style>
+</resources>

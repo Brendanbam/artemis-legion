@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Two cream stripes for the burgundy shelf edge; use at 16dp tall -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:bottom="10dp">
+        <shape android:shape="rectangle"><solid android:color="@color/rental_cream" /></shape>
+    </item>
+    <item android:top="10dp">
+        <shape android:shape="rectangle"><solid android:color="@color/rental_cream" /></shape>
+    </item>
+</layer-list>

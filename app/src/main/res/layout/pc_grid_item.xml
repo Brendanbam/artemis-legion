@@ -1,42 +1,109 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="wrap_content"
+<!-- Equipment card in a metal tray. IDs grid_image/grid_overlay/grid_spinner/grid_text are bound by GenericGridAdapter. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rentalPcCard"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="20dp">
-    <RelativeLayout
-        android:id="@+id/grid_image_layout"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content">
-        <ImageView
-            android:id="@+id/grid_image"
-            android:layout_centerHorizontal="true"
-            android:layout_width="125dp"
-            android:layout_height="125dp">
-        </ImageView>
-        <ImageView
-            android:id="@+id/grid_overlay"
-            android:layout_centerHorizontal="true"
-            android:layout_marginTop="28dp"
-            android:layout_width="50dp"
-            android:layout_height="50dp">
-        </ImageView>
-        <ProgressBar
-            android:id="@+id/grid_spinner"
-            android:layout_centerHorizontal="true"
-            android:layout_marginTop="28dp"
-            android:layout_width="50dp"
-            android:layout_height="50dp"
-            android:indeterminate="true">
-        </ProgressBar>
-    </RelativeLayout>
-    <TextView
-        android:id="@+id/grid_text"
-        android:layout_width="125dp"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/grid_image_layout"
+    android:clipChildren="false"
+    android:foreground="@drawable/rental_focus_selector"
+    android:padding="10dp">
+
+    <!-- Stacked cards behind the front card -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="200dp"
+        android:layout_marginLeft="22dp"
+        android:layout_marginRight="10dp"
+        android:background="@drawable/rental_paper_card"
+        android:alpha="0.85"
+        android:rotation="1.2" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="214dp"
         android:layout_marginTop="10dp"
-        android:layout_centerHorizontal="true"
-        android:gravity="center"
-        android:textSize="18sp" >
-    </TextView>
-</RelativeLayout>
+        android:layout_marginLeft="10dp"
+        android:layout_marginRight="10dp"
+        android:background="@drawable/rental_paper_card"
+        android:elevation="3dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingLeft="16dp"
+        android:paddingTop="14dp"
+        android:paddingRight="16dp"
+        android:paddingBottom="58dp">
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.9">
+            <ImageView
+                android:id="@+id/grid_image"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:scaleType="fitCenter"
+                android:src="@drawable/rental_pc_sketch" />
+            <ImageView
+                android:id="@+id/grid_overlay"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no" />
+            <ProgressBar
+                android:id="@+id/grid_spinner"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center"
+                android:indeterminate="true"
+                android:indeterminateTint="@color/rental_burgundy" />
+        </FrameLayout>
+
+        <View
+            android:layout_width="2dp"
+            android:layout_height="match_parent"
+            android:layout_marginLeft="12dp"
+            android:layout_marginRight="14dp"
+            android:background="@color/rental_ink_soft" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.2"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/grid_text"
+                style="@style/RentalText.Display"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:autoSizeMaxTextSize="40sp"
+                android:autoSizeMinTextSize="18sp"
+                android:autoSizeTextType="uniform"
+                android:ellipsize="end"
+                android:lineSpacingMultiplier="0.9"
+                android:maxLines="2"
+                android:textSize="32sp" />
+            <TextView
+                android:id="@+id/rentalPcStatus"
+                style="@style/RentalText.Body"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:drawableLeft="@drawable/rental_status_dot"
+                android:drawablePadding="10dp"
+                android:fontFamily="@font/rental_slab_bold_italic"
+                android:gravity="center_vertical"
+                android:textSize="20sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Metal tray in front of the cards -->
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="74dp"
+        android:layout_marginTop="170dp"
+        android:elevation="5dp"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/rental_metal_tray" />
+</FrameLayout>

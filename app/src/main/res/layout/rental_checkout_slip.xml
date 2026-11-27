@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Running-session checkout slip over the dimmed shelf. Buttons are filled from AppView. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rentalSlipOverlay"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/rental_scrim_bg"
+    android:clickable="true"
+    android:elevation="40dp"
+    android:focusable="false"
+    android:visibility="gone">
+
+    <ScrollView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginLeft="@dimen/rental_safe_h"
+        android:layout_marginTop="@dimen/rental_masthead_h"
+        android:layout_marginRight="@dimen/rental_safe_h"
+        android:layout_marginBottom="@dimen/rental_safe_v"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/rentalSlip"
+            android:layout_width="560dp"
+            android:layout_height="wrap_content"
+            android:background="@drawable/rental_paper_slip"
+            android:orientation="vertical"
+            android:paddingLeft="30dp"
+            android:paddingTop="22dp"
+            android:paddingRight="30dp"
+            android:paddingBottom="26dp">
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@color/rental_burgundy"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingLeft="14dp"
+                    android:paddingTop="4dp"
+                    android:paddingRight="14dp"
+                    android:paddingBottom="4dp"
+                    android:importantForAccessibility="noHideDescendants">
+                    <View android:layout_width="36dp" android:layout_height="16dp"
+                        android:background="@drawable/rental_cream_stripes" />
+                    <TextView
+                        style="@style/RentalText.Display"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="10dp"
+                        android:layout_marginRight="10dp"
+                        android:text="@string/rental_shelf_title"
+                        android:textColor="@color/rental_cream"
+                        android:textSize="20sp" />
+                    <View android:layout_width="36dp" android:layout_height="16dp"
+                        android:background="@drawable/rental_cream_stripes" />
+                </LinearLayout>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="right|top"
+                    android:background="@drawable/rental_stamp_bg"
+                    android:fontFamily="@font/rental_slab_bold"
+                    android:gravity="center"
+                    android:importantForAccessibility="no"
+                    android:padding="5dp"
+                    android:rotation="-10"
+                    android:text="@string/rental_stamp"
+                    android:textColor="@color/rental_red_dark"
+                    android:textSize="11sp" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/rentalSlipTitle"
+                style="@style/RentalText.Display"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:accessibilityHeading="true"
+                android:autoSizeMaxTextSize="@dimen/rental_title_size"
+                android:autoSizeMinTextSize="18sp"
+                android:autoSizeTextType="uniform"
+                android:maxLines="2"
+                android:ellipsize="end" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="6dp"
+                android:background="@color/rental_ink" />
+
+            <TextView
+                android:id="@+id/rentalSlipHost"
+                style="@style/RentalText.Value"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="6dp"
+                android:drawableLeft="@drawable/rental_ic_monitor"
+                android:drawablePadding="10dp"
+                android:drawableTint="@color/rental_ink"
+                android:gravity="center_vertical"
+                android:singleLine="true"
+                android:ellipsize="end" />
+
+            <LinearLayout
+                android:id="@+id/rentalSlipButtons"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>

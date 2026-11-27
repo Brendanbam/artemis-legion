@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Controller hints. Labels are set from code so each screen shows its own actions -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rentalHints"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:gravity="center"
+    android:orientation="horizontal"
+    android:importantForAccessibility="noHideDescendants">
+
+    <ImageView
+        android:layout_width="26dp"
+        android:layout_height="26dp"
+        android:src="@drawable/rental_ic_dpad" />
+    <TextView
+        android:id="@+id/rentalHintBrowse"
+        style="@style/RentalText.Body"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="8dp"
+        android:text="@string/rental_hint_browse" />
+
+    <View
+        android:layout_width="2dp"
+        android:layout_height="22dp"
+        android:layout_marginLeft="18dp"
+        android:layout_marginRight="18dp"
+        android:background="@color/rental_ink_soft" />
+
+    <TextView
+        android:id="@+id/rentalHintPrimaryGlyph"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:background="@drawable/rental_glyph_circle"
+        android:fontFamily="@font/rental_slab_bold"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:text="A"
+        android:textColor="@color/rental_cream"
+        android:textSize="17sp" />
+    <TextView
+        android:id="@+id/rentalHintPrimary"
+        style="@style/RentalText.Body"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="8dp"
+        android:text="@string/rental_play" />
+
+    <View
+        android:id="@+id/rentalHintSecondaryDivider"
+        android:layout_width="2dp"
+        android:layout_height="22dp"
+        android:layout_marginLeft="18dp"
+        android:layout_marginRight="18dp"
+        android:background="@color/rental_ink_soft" />
+
+    <TextView
+        android:id="@+id/rentalHintSecondaryGlyph"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:background="@drawable/rental_glyph_circle"
+        android:fontFamily="@font/rental_slab_bold"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:text="Y"
+        android:textColor="@color/rental_cream"
+        android:textSize="17sp" />
+    <TextView
+        android:id="@+id/rentalHintSecondary"
+        style="@style/RentalText.Body"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="8dp"
+        android:text="@string/rental_hint_options" />
+</LinearLayout>

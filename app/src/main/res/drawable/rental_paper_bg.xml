@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cream paper with a soft burned edge; clean in the middle so small text stays readable -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="10dp" />
+            <solid android:color="@color/rental_cream" />
+            <stroke android:width="2dp" android:color="#7A5A3A" />
+        </shape>
+    </item>
+    <item android:left="2dp" android:top="2dp" android:right="2dp" android:bottom="2dp">
+        <bitmap android:src="@drawable/rental_paper_tile" android:tileMode="repeat" />
+    </item>
+</layer-list>

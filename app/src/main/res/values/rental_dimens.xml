@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Safe margins keep everything inside a TV's overscan-safe area -->
+    <dimen name="rental_safe_h">32dp</dimen>
+    <dimen name="rental_safe_v">14dp</dimen>
+    <dimen name="rental_masthead_h">50dp</dimen>
+    <dimen name="rental_brand_size">28sp</dimen>
+    <dimen name="rental_title_size">36sp</dimen>
+    <dimen name="rental_label_size">12sp</dimen>
+    <dimen name="rental_body_size">17sp</dimen>
+    <dimen name="rental_value_size">22sp</dimen>
+    <dimen name="rental_button_size">30sp</dimen>
+    <dimen name="rental_slip_button_size">24sp</dimen>
+    <dimen name="rental_plaque_size">20sp</dimen>
+    <dimen name="rental_ticket_h">112dp</dimen>
+    <dimen name="rental_plank_h">54dp</dimen>
+    <dimen name="rental_sign_size">34sp</dimen>
+</resources>

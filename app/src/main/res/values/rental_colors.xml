@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Friday Night Rentals launcher palette -->
+<resources>
+    <color name="rental_cream">#F1E2C2</color>
+    <color name="rental_cream_dark">#E2CBA0</color>
+    <color name="rental_ink">#21160F</color>
+    <color name="rental_ink_soft">#5A4330</color>
+    <color name="rental_red">#C7321F</color>
+    <color name="rental_red_dark">#8E1F1A</color>
+    <color name="rental_burgundy">#7A1E28</color>
+    <color name="rental_burgundy_dark">#4E1219</color>
+    <color name="rental_teal">#2C6F6B</color>
+    <color name="rental_amber">#FFB540</color>
+    <color name="rental_online">#2E9A3E</color>
+    <color name="rental_offline">#9C8E80</color>
+    <color name="rental_pill">#E6211A14</color>
+    <color name="rental_scrim">#B3100A06</color>
+</resources>

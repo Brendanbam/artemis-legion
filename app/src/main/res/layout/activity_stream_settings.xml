@@ -1,8 +1,181 @@
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Friday Night Rentals: the equipment binder. The right page hosts the full, unchanged
+     Artemis preferences fragment (id stream_settings); the left index jumps between its categories. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/stream_settings"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#1A0F0A"
     tools:context=".preferences.StreamSettings">
 
-</RelativeLayout>
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:src="@drawable/rental_shop_backdrop" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <include layout="@layout/rental_masthead" />
+
+        <!-- Open binder -->
+        <LinearLayout
+            android:id="@+id/rentalBinder"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginLeft="@dimen/rental_safe_h"
+            android:layout_marginTop="12dp"
+            android:layout_marginRight="@dimen/rental_safe_h"
+            android:background="@drawable/rental_binder_bg"
+            android:orientation="horizontal"
+            android:padding="10dp">
+
+            <!-- Left: burgundy category index -->
+            <LinearLayout
+                android:id="@+id/rentalBinderIndexPane"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="0.36"
+                android:background="@drawable/rental_binder_cover"
+                android:orientation="vertical"
+                android:paddingLeft="12dp"
+                android:paddingTop="14dp"
+                android:paddingRight="12dp"
+                android:paddingBottom="12dp">
+
+                <TextView
+                    style="@style/RentalText.Display"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="10dp"
+                    android:accessibilityHeading="true"
+                    android:text="@string/rental_settings"
+                    android:textColor="@color/rental_cream" />
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="16dp"
+                    android:layout_marginLeft="10dp"
+                    android:layout_marginTop="6dp"
+                    android:layout_marginBottom="10dp"
+                    android:background="@drawable/rental_cream_stripes" />
+
+                <ScrollView
+                    android:id="@+id/rentalBinderIndexScroll"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:fadingEdgeLength="24dp"
+                    android:requiresFadingEdge="vertical"
+                    android:scrollbars="none">
+                    <LinearLayout
+                        android:id="@+id/rentalBinderIndex"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </ScrollView>
+            </LinearLayout>
+
+            <!-- Binder rings -->
+            <ImageView
+                android:id="@+id/rentalBinderRings"
+                android:layout_width="38dp"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:scaleType="fitXY"
+                android:src="@drawable/rental_binder_rings" />
+
+            <!-- Right: clean cream page -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/rental_paper_bg"
+                android:orientation="vertical"
+                android:paddingLeft="20dp"
+                android:paddingTop="12dp"
+                android:paddingRight="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+                    <TextView
+                        android:id="@+id/rentalBinderPageTitle"
+                        style="@style/RentalText.Display"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:accessibilityLiveRegion="polite"
+                        android:ellipsize="end"
+                        android:maxWidth="420dp"
+                        android:singleLine="true" />
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="14dp"
+                        android:layout_marginLeft="14dp"
+                        android:layout_marginRight="14dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/rental_speed_stripes" />
+                    <TextView
+                        android:id="@+id/rentalBinderProfile"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/rental_pill_bg"
+                        android:drawableLeft="@drawable/rental_ic_monitor"
+                        android:drawablePadding="8dp"
+                        android:drawableTint="@color/rental_cream"
+                        android:fontFamily="@font/rental_slab_bold"
+                        android:gravity="center_vertical"
+                        android:paddingLeft="12dp"
+                        android:paddingTop="5dp"
+                        android:paddingRight="14dp"
+                        android:paddingBottom="5dp"
+                        android:singleLine="true"
+                        android:textColor="@color/rental_cream"
+                        android:textSize="16sp"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@color/rental_ink_soft" />
+
+                <!-- Unchanged Artemis preferences fragment -->
+                <FrameLayout
+                    android:id="@+id/stream_settings"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Controller hints strip -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="@dimen/rental_safe_h"
+            android:layout_marginTop="8dp"
+            android:layout_marginRight="@dimen/rental_safe_h"
+            android:layout_marginBottom="@dimen/rental_safe_v"
+            android:background="@drawable/rental_paper_card"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp">
+            <View android:layout_width="0dp" android:layout_height="14dp" android:layout_weight="1"
+                android:layout_marginLeft="12dp" android:layout_marginRight="18dp"
+                android:background="@drawable/rental_speed_stripes" />
+            <include layout="@layout/rental_hints" />
+            <View android:layout_width="0dp" android:layout_height="14dp" android:layout_weight="1"
+                android:layout_marginLeft="18dp" android:layout_marginRight="12dp"
+                android:background="@drawable/rental_speed_stripes" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

@@ -161,6 +161,19 @@ android {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
+        // Friday Night Rentals preview: installs beside production Artemis Legion
+        // (com.limelight.legion.rentals vs com.limelight.legion). Signed with the
+        // debug key so it never needs the production keystore.
+        rentalsPreview {
+            initWith release
+            applicationIdSuffix ".legion.rentals"
+            versionNameSuffix "-rentals-preview"
+            resValue "string", "app_label", "Artemis Rentals Preview"
+            resValue "string", "app_label_root", "Artemis Rentals Preview (Root)"
+            resValue "string", "app_label_game", "Artemis Rentals Preview (Game)"
+            signingConfig signingConfigs.debug
+            matchingFallbacks = ['release']
+        }
     }
 
     externalNativeBuild {

@@ -51,38 +51,45 @@ public class PcGridAdapter extends GenericGridAdapter<PcView.ComputerObject> {
 
     @Override
     public void populateView(View parentView, ImageView imgView, RelativeLayout gridMask, ProgressBar prgView, TextView txtView, ImageView overlayView, PcView.ComputerObject obj) {
-        imgView.setImageResource(R.drawable.ic_computer);
-        if (obj.details.state == ComputerDetails.State.ONLINE) {
-            imgView.setAlpha(1.0f);
-        }
-        else {
-            imgView.setAlpha(0.4f);
-        }
+        // Friday Night Rentals: an equipment card per host, showing its real name and state
+        imgView.setImageResource(R.drawable.rental_pc_sketch);
+        boolean online = obj.details.state == ComputerDetails.State.ONLINE;
+        imgView.setAlpha(online ? 1.0f : 0.45f);
 
-        if (obj.details.state == ComputerDetails.State.UNKNOWN) {
-            prgView.setVisibility(View.VISIBLE);
-        }
-        else {
-            prgView.setVisibility(View.INVISIBLE);
-        }
+        prgView.setVisibility(obj.details.state == ComputerDetails.State.UNKNOWN ? View.VISIBLE : View.INVISIBLE);
 
         txtView.setText(obj.details.name);
-        if (obj.details.state == ComputerDetails.State.ONLINE) {
-            txtView.setAlpha(1.0f);
+        txtView.setAlpha(online ? 1.0f : 0.7f);
+
+        String status;
+        if (obj.details.state == ComputerDetails.State.UNKNOWN) {
+            status = context.getString(R.string.rental_pc_checking);
+        } else if (!online) {
+            status = context.getString(R.string.rental_pc_offline);
+        } else if (obj.details.pairState == PairingManager.PairState.NOT_PAIRED) {
+            status = context.getString(R.string.rental_pc_locked);
+        } else if (obj.details.runningGameId != 0) {
+            status = context.getString(R.string.rental_pc_in_game);
+        } else {
+            status = context.getString(R.string.rental_pc_online);
         }
-        else {
-            txtView.setAlpha(0.4f);
+
+        TextView statusView = parentView.findViewById(R.id.rentalPcStatus);
+        if (statusView != null) {
+            statusView.setText(status);
+            statusView.setCompoundDrawablesWithIntrinsicBounds(
+                    com.limelight.rentals.RentalUi.statusDot(context, online), null, null, null);
         }
+        parentView.setContentDescription(context.getString(R.string.rental_pc_card_desc, obj.details.name, status));
 
         if (obj.details.state == ComputerDetails.State.OFFLINE) {
             overlayView.setImageResource(R.drawable.ic_pc_offline);
-            overlayView.setAlpha(0.4f);
+            overlayView.setAlpha(0.6f);
             overlayView.setVisibility(View.VISIBLE);
         }
         // We must check if the status is exactly online and unpaired
         // to avoid colliding with the loading spinner when status is unknown
-        else if (obj.details.state == ComputerDetails.State.ONLINE &&
-                obj.details.pairState == PairingManager.PairState.NOT_PAIRED) {
+        else if (online && obj.details.pairState == PairingManager.PairState.NOT_PAIRED) {
             overlayView.setImageResource(R.drawable.ic_lock);
             overlayView.setAlpha(1.0f);
             overlayView.setVisibility(View.VISIBLE);

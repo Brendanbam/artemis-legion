@@ -56,7 +56,6 @@ import android.widget.AbsListView;
 import android.widget.AdapterView;
 import android.widget.AdapterView.OnItemClickListener;
 import android.widget.EditText;
-import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 import android.widget.Toast;
@@ -71,7 +70,7 @@ import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
 
 public class PcView extends AppCompatActivity implements AdapterFragmentCallbacks {
-    private RelativeLayout noPcFoundLayout;
+    private View noPcFoundLayout;
     private PcGridAdapter pcGridAdapter;
     private ShortcutHelper shortcutHelper;
     private ComputerManagerService.ComputerManagerBinder managerBinder;
@@ -156,9 +155,27 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         pcGridAdapter.updateLayoutWithPreferences(this, PreferenceConfiguration.readPreferences(this));
 
         // Setup the list view
-        ImageButton settingsButton = findViewById(R.id.settingsButton);
-        ImageButton addComputerButton = findViewById(R.id.manuallyAddPc);
-        ImageButton helpButton = findViewById(R.id.helpButton);
+        View settingsButton = findViewById(R.id.settingsButton);
+        View addComputerButton = findViewById(R.id.manuallyAddPc);
+        View helpButton = findViewById(R.id.helpButton);
+        View openLibraryButton = findViewById(R.id.rentalOpenLibrary);
+        openLibraryButton.setOnClickListener(v -> activateSelectedPc());
+
+        // Landscape: tools share the row with the "Choose a PC" sign to leave room for the trays
+        View tools = findViewById(R.id.rentalPcTools);
+        if (!com.limelight.rentals.RentalUi.isPortrait(this)) {
+            RelativeLayout.LayoutParams tlp = (RelativeLayout.LayoutParams) tools.getLayoutParams();
+            tlp.addRule(RelativeLayout.BELOW, 0);
+            tlp.addRule(RelativeLayout.CENTER_VERTICAL);
+            tlp.topMargin = 0;
+            tools.setLayoutParams(tlp);
+            // Sign moves to the left so it never collides with the tools on a 960dp TV layout
+            View sign = findViewById(R.id.rentalSign);
+            RelativeLayout.LayoutParams slp = (RelativeLayout.LayoutParams) sign.getLayoutParams();
+            slp.addRule(RelativeLayout.CENTER_HORIZONTAL, 0);
+            slp.addRule(RelativeLayout.ALIGN_PARENT_LEFT);
+            sign.setLayoutParams(slp);
+        }
         ExtendedFloatingActionButton profilesButton = findViewById(R.id.profilesButton);
 
         settingsButton.setOnClickListener(new OnClickListener() {
@@ -206,6 +223,142 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
             noPcFoundLayout.setVisibility(View.INVISIBLE);
         }
         pcGridAdapter.notifyDataSetChanged();
+        refreshCounterState();
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Friday Night Rentals: front counter selection. The focused / tapped card "comes forward"
+    // with amber corners; A or Open library uses the existing open / pair / wake behaviour.
+    // ---------------------------------------------------------------------------------------
+    private AbsListView pcListView;
+    private String selectedPcUuid;
+
+    private int selectedPcPosition() {
+        if (selectedPcUuid != null) {
+            for (int i = 0; i < pcGridAdapter.getCount(); i++) {
+                if (selectedPcUuid.equals(((ComputerObject) pcGridAdapter.getItem(i)).details.uuid)) {
+                    return i;
+                }
+            }
+        }
+        // Default: the first paired, online PC, otherwise the first PC
+        for (int i = 0; i < pcGridAdapter.getCount(); i++) {
+            ComputerDetails d = ((ComputerObject) pcGridAdapter.getItem(i)).details;
+            if (d.state == ComputerDetails.State.ONLINE && d.pairState == PairState.PAIRED) {
+                return i;
+            }
+        }
+        return pcGridAdapter.getCount() > 0 ? 0 : -1;
+    }
+
+    private void selectPc(int position) {
+        if (position < 0 || position >= pcGridAdapter.getCount()) {
+            return;
+        }
+        selectedPcUuid = ((ComputerObject) pcGridAdapter.getItem(position)).details.uuid;
+        applyPcSelectionVisuals();
+        refreshCounterState();
+    }
+
+    private void applyPcSelectionVisuals() {
+        if (pcListView == null) {
+            return;
+        }
+        int selected = selectedPcPosition();
+        int first = pcListView.getFirstVisiblePosition();
+        boolean many = pcGridAdapter.getCount() > 1;
+        for (int i = 0; i < pcListView.getChildCount(); i++) {
+            View child = pcListView.getChildAt(i);
+            boolean isSelected = (first + i) == selected;
+            child.setActivated(isSelected);
+            float scale = isSelected ? 1.0f : (many ? 0.9f : 1.0f);
+            child.animate().scaleX(scale).scaleY(scale).translationZ(isSelected ? 12f : 0f)
+                    .setDuration(160).start();
+        }
+    }
+
+    /** Sizes the trays so a single PC fills the counter and several sit side by side. */
+    private void layoutPcTrays() {
+        if (!(pcListView instanceof android.widget.GridView)) {
+            return;
+        }
+        android.widget.GridView grid = (android.widget.GridView) pcListView;
+        int width = grid.getWidth() - grid.getPaddingLeft() - grid.getPaddingRight();
+        if (width <= 0) {
+            return;
+        }
+        int count = Math.max(1, pcGridAdapter.getCount());
+        float density = getResources().getDisplayMetrics().density;
+        int maxSingle = (int) (560 * density);
+        int minCol = (int) (300 * density);
+        int col;
+        if (count == 1) {
+            col = Math.min(width, maxSingle);
+        } else {
+            int perRow = Math.max(1, Math.min(count, width / minCol));
+            col = Math.min(width / perRow - (int) (12 * density), maxSingle);
+        }
+        grid.setColumnWidth(col);
+    }
+
+    private void refreshCounterState() {
+        View openLibrary = findViewById(R.id.rentalOpenLibrary);
+        android.widget.TextView hint = findViewById(R.id.rentalPcHint);
+        if (openLibrary == null || hint == null) {
+            return;
+        }
+        if (pcGridAdapter == null || pcGridAdapter.getCount() == 0) {
+            // No hosts: Add PC gets focus and the next step is one line
+            openLibrary.setVisibility(View.GONE);
+            hint.setText(R.string.rental_no_pc_hint);
+            View add = findViewById(R.id.manuallyAddPc);
+            if (add != null && (getCurrentFocus() == null || getCurrentFocus() == pcListView)) {
+                add.requestFocus();
+            }
+            return;
+        }
+        openLibrary.setVisibility(View.VISIBLE);
+        hint.setText(R.string.rental_pc_hint);
+        int pos = selectedPcPosition();
+        if (pos >= 0) {
+            ComputerDetails d = ((ComputerObject) pcGridAdapter.getItem(pos)).details;
+            int label;
+            if (d.state != ComputerDetails.State.ONLINE) {
+                label = R.string.rental_pc_action_wake;
+            } else if (d.pairState != PairState.PAIRED) {
+                label = R.string.rental_pc_action_pair;
+            } else {
+                label = R.string.rental_pc_action_open;
+            }
+            ((android.widget.TextView) openLibrary).setText(label);
+        }
+    }
+
+    private void activateSelectedPc() {
+        int pos = selectedPcPosition();
+        if (pos < 0) {
+            return;
+        }
+        View card = null;
+        if (pcListView != null) {
+            card = pcListView.getChildAt(pos - pcListView.getFirstVisiblePosition());
+        }
+        activatePc((ComputerObject) pcGridAdapter.getItem(pos), card);
+    }
+
+    private void activatePc(ComputerObject computer, View card) {
+        if (computer.details.state == ComputerDetails.State.UNKNOWN ||
+            computer.details.state == ComputerDetails.State.OFFLINE) {
+            // Open the context menu (wake, etc.) if a PC is offline or refreshing
+            if (card != null) {
+                openContextMenu(card);
+            }
+        } else if (computer.details.pairState != PairState.PAIRED) {
+            // Pair an unpaired machine by default
+            doPair(computer.details, null, null);
+        } else {
+            doAppList(computer.details, false, false);
+        }
     }
 
     @Override
@@ -849,6 +1002,11 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
                     // Show the "Discovery in progress" view
                     noPcFoundLayout.setVisibility(View.VISIBLE);
                 }
+                if (details.uuid.equals(selectedPcUuid)) {
+                    selectedPcUuid = null;
+                }
+                layoutPcTrays();
+                refreshCounterState();
 
                 break;
             }
@@ -882,6 +1040,8 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
 
         // Notify the view that the data has changed
         pcGridAdapter.notifyDataSetChanged();
+        layoutPcTrays();
+        refreshCounterState();
     }
 
     @Override
@@ -891,26 +1051,61 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
 
     @Override
     public void receiveAbsListView(AbsListView listView) {
+        pcListView = listView;
         listView.setAdapter(pcGridAdapter);
         listView.setOnItemClickListener(new OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> arg0, View arg1, int pos,
                                     long id) {
                 ComputerObject computer = (ComputerObject) pcGridAdapter.getItem(pos);
-                if (computer.details.state == ComputerDetails.State.UNKNOWN ||
-                    computer.details.state == ComputerDetails.State.OFFLINE) {
-                    // Open the context menu if a PC is offline or refreshing
-                    openContextMenu(arg1);
-                } else if (computer.details.pairState != PairState.PAIRED) {
-                    // Pair an unpaired machine by default
-                    doPair(computer.details, null, null);
-                } else {
-                    doAppList(computer.details, false, false);
+                boolean alreadySelected = pos == selectedPcPosition();
+                selectPc(pos);
+                // Controller A always acts. On touch, the first tap selects a card and a tap on
+                // the selected card (or Open library) acts. With one PC it is already selected.
+                if (!arg1.isInTouchMode() || alreadySelected) {
+                    activatePc(computer, arg1);
                 }
+            }
+        });
+        listView.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                selectPc(position);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
+        listView.setOnKeyListener((v, keyCode, event) -> {
+            // Y / Menu opens the existing host actions (wake, pair, quit, delete, details...)
+            if (event.getAction() == android.view.KeyEvent.ACTION_UP &&
+                    (keyCode == android.view.KeyEvent.KEYCODE_BUTTON_Y || keyCode == android.view.KeyEvent.KEYCODE_MENU)) {
+                int pos = selectedPcPosition();
+                View card = pos >= 0 ? pcListView.getChildAt(pos - pcListView.getFirstVisiblePosition()) : null;
+                if (card != null) {
+                    openContextMenu(card);
+                    return true;
+                }
+            }
+            return false;
+        });
+        listView.getViewTreeObserver().addOnGlobalLayoutListener(this::applyPcSelectionVisuals);
+        listView.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (r - l != or - ol) {
+                v.post(this::layoutPcTrays);
             }
         });
         UiHelper.applyStatusBarPadding(listView);
         registerForContextMenu(listView);
+        if (pcGridAdapter.getCount() > 0) {
+            listView.requestFocus();
+            int pos = selectedPcPosition();
+            if (pos >= 0) {
+                listView.setSelection(pos);
+            }
+        }
+        refreshCounterState();
     }
 
     public static class ComputerObject {

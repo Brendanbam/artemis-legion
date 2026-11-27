@@ -15,6 +15,9 @@ import com.limelight.nvstream.http.NvHTTP;
 import com.limelight.nvstream.http.PairingManager;
 import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.profiles.ProfilesManager;
+import com.limelight.rentals.RentalShelfAdapter;
+import com.limelight.rentals.RentalShelfView;
+import com.limelight.rentals.RentalUi;
 import com.limelight.ui.AdapterFragment;
 import com.limelight.ui.AdapterFragmentCallbacks;
 import com.limelight.utils.CacheHelper;
@@ -38,6 +41,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.view.ContextMenu;
+import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -55,7 +59,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import org.xmlpull.v1.XmlPullParserException;
 
-public class AppView extends AppCompatActivity implements AdapterFragmentCallbacks {
+public class AppView extends AppCompatActivity implements RentalShelfAdapter.Listener {
     private AppGridAdapter appGridAdapter;
     private String uuidString;
     private ShortcutHelper shortcutHelper;
@@ -147,16 +151,8 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
                                 return;
                             }
 
-                            // Despite my best efforts to catch all conditions that could
-                            // cause the activity to be destroyed when we try to commit
-                            // I haven't been able to, so we have this try-catch block.
-                            try {
-                                getFragmentManager().beginTransaction()
-                                        .replace(R.id.appFragmentContainer, new AdapterFragment())
-                                        .commitAllowingStateLoss();
-                            } catch (IllegalStateException e) {
-                                e.printStackTrace();
-                            }
+                            // Friday Night Rentals: the shelf replaces the classic app grid
+                            bindShelf();
                         }
                     });
                 }
@@ -177,17 +173,18 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         // If appGridAdapter is initialized, let it know about the configuration change.
         // If not, it will pick it up when it initializes.
         if (appGridAdapter != null) {
-            // Update the app grid adapter to create grid items with the correct layout
+            // Update the app grid adapter (recreates the art loader for the new density)
             appGridAdapter.updateLayoutWithPreferences(this, this.prefConfig);
-
-            try {
-                // Reinflate the app grid itself to pick up the layout change
-                getFragmentManager().beginTransaction()
-                        .replace(R.id.appFragmentContainer, new AdapterFragment())
-                        .commitAllowingStateLoss();
-            } catch (IllegalStateException e) {
-                e.printStackTrace();
-            }
+        }
+        applyShelfOrientation();
+        refreshTicket();
+        if (shelf != null) {
+            // Re-centre the selected case once the shelf has its new size
+            shelf.post(() -> {
+                if (shelfAdapter != null) {
+                    shelf.centerOn(shelfAdapter.getSelectedPosition(), false);
+                }
+            });
         }
     }
 
@@ -326,12 +323,13 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         }
 
         String computerName = getIntent().getStringExtra(NAME_EXTRA);
-
-        TextView label = findViewById(R.id.appListText);
         setTitle(computerName);
-        label.setText(computerName);
 
         this.prefConfig = PreferenceConfiguration.readPreferences(this);
+
+        // Restore the shelf position for this host (survives streams and relaunches)
+        selectedAppId = getSharedPreferences(RENTAL_SHELF_PREF_FILENAME, MODE_PRIVATE).getInt(uuidString, -1);
+        setupRentalChrome(computerName);
 
         // Bind to the computer manager service
         bindService(new Intent(this, ComputerManagerService.class), serviceConnection,
@@ -444,8 +442,10 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
     public void onCreateContextMenu(ContextMenu menu, View v, ContextMenuInfo menuInfo) {
         super.onCreateContextMenu(menu, v, menuInfo);
 
-        AdapterContextMenuInfo info = (AdapterContextMenuInfo) menuInfo;
-        AppObject selectedApp = (AppObject) appGridAdapter.getItem(info.position);
+        AppObject selectedApp = contextApp;
+        if (selectedApp == null) {
+            return;
+        }
 
         menu.setHeaderTitle(selectedApp.app.getAppName());
 
@@ -483,9 +483,10 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             // Only add an option to create shortcut if box art is loaded
             // and when we're in grid-mode (not list-mode).
-            ImageView appImageView = info.targetView.findViewById(R.id.grid_image);
-            if (appImageView != null) {
-                // We have a grid ImageView, so we must be in grid-mode
+            ImageView appImageView = (contextView != null && contextView.getId() == R.id.rentalCaseBody)
+                    ? contextView.findViewById(R.id.grid_image) : null;
+            if (appImageView != null && appImageView.getDrawable() instanceof BitmapDrawable) {
+                // We have a cover ImageView with a loaded bitmap
                 BitmapDrawable drawable = (BitmapDrawable)appImageView.getDrawable();
                 if (drawable != null && drawable.getBitmap() != null) {
                     // We have a bitmap loaded too
@@ -503,8 +504,10 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
 
     @Override
     public boolean onContextItemSelected(MenuItem item) {
-        AdapterContextMenuInfo info = (AdapterContextMenuInfo) item.getMenuInfo();
-        final AppObject app = (AppObject) appGridAdapter.getItem(info.position);
+        final AppObject app = contextApp;
+        if (app == null) {
+            return super.onContextItemSelected(item);
+        }
         int itemId = item.getItemId();
         switch (itemId) {
             case START_WITH_QUIT:
@@ -591,7 +594,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
             }
 
             case CREATE_SHORTCUT_ID: {
-                ImageView appImageView = info.targetView.findViewById(R.id.grid_image);
+                ImageView appImageView = contextView.findViewById(R.id.grid_image);
                 Bitmap appBits = ((BitmapDrawable) appImageView.getDrawable()).getBitmap();
                 if (!shortcutHelper.createPinnedGameShortcut(computer, app.app, appBits)) {
                     Toast.makeText(AppView.this, getResources().getString(R.string.unable_to_pin_shortcut), Toast.LENGTH_LONG).show();
@@ -734,45 +737,464 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         });
     }
 
-    @Override
-    public int getAdapterFragmentLayoutId() {
-        return PreferenceConfiguration.readPreferences(AppView.this).smallIconMode ?
-                    R.layout.app_grid_view_small : R.layout.app_grid_view;
+    // =========================================================================================
+    // Friday Night Rentals shelf
+    // =========================================================================================
+
+    public final static String RENTAL_SHELF_PREF_FILENAME = "RentalShelf";
+
+    private RentalShelfView shelf;
+    private RentalShelfAdapter shelfAdapter;
+    private int selectedAppId = -1;
+    private boolean shelfPositioned;
+    private AppObject contextApp;
+    private View contextView;
+    private androidx.activity.OnBackPressedCallback slipBackCallback;
+
+    private void setupRentalChrome(String computerName) {
+        RentalUi.setStatusPill(this, (computerName != null ? computerName : "") + "  •  " + RentalUi.displayLabel(this), true);
+        RentalUi.setHints(findViewById(R.id.rentalHints), getString(R.string.rental_hint_browse_games),
+                "A", getString(R.string.rental_play), "Y", getString(R.string.rental_hint_options));
+
+        View play = findViewById(R.id.rentalPlayButton);
+        play.setOnClickListener(v -> {
+            AppObject app = selectedApp();
+            if (app != null) {
+                activateApp(app, shelf != null ? shelf.findCaseBody(shelfAdapter.getSelectedPosition()) : null);
+            }
+        });
+        play.setOnKeyListener((v, keyCode, event) -> {
+            if (keyCode == KeyEvent.KEYCODE_DPAD_UP && event.getAction() == KeyEvent.ACTION_DOWN) {
+                return focusSelectedCase();
+            }
+            return false;
+        });
+
+        slipBackCallback = new androidx.activity.OnBackPressedCallback(false) {
+            @Override
+            public void handleOnBackPressed() {
+                hideSlip();
+            }
+        };
+        getOnBackPressedDispatcher().addCallback(this, slipBackCallback);
+        findViewById(R.id.rentalSlipOverlay).setOnClickListener(v -> hideSlip());
+        findViewById(R.id.rentalSlip).setClickable(true);
+
+        applyShelfOrientation();
+        refreshTicket();
     }
 
-    @Override
-    public void receiveAbsListView(AbsListView listView) {
-        listView.setAdapter(appGridAdapter);
-        listView.setOnItemClickListener(new OnItemClickListener() {
-            @Override
-            public void onItemClick(AdapterView<?> arg0, View arg1, int pos,
-                                    long id) {
-                AppObject app = (AppObject) appGridAdapter.getItem(pos);
+    /** Keeps the composition usable in portrait and on narrow windows. */
+    private void applyShelfOrientation() {
+        boolean portrait = RentalUi.isPortrait(this);
+        int vis = portrait ? View.GONE : View.VISIBLE;
+        View stamp = findViewById(R.id.rentalTicketStamp);
+        if (stamp == null) {
+            return;
+        }
+        stamp.setVisibility(vis);
+        findViewById(R.id.rentalTicketStampDivider).setVisibility(vis);
+        findViewById(R.id.rentalTicketHostColumn).setVisibility(vis);
+        findViewById(R.id.rentalTicketHostDivider).setVisibility(vis);
 
-                // Only open the context menu if something is running, otherwise start it
-                if (lastRunningAppId != 0) {
-                    if (prefConfig.resumeWithoutConfirm && lastRunningAppId == app.app.getAppId()) {
-                        ServerHelper.doStart(AppView.this, app.app, computer, managerBinder, prefConfig.useVirtualDisplay);
-                    } else {
-                        openContextMenu(arg1);
-                    }
-                } else {
-                    if (prefConfig.useVirtualDisplay && !(computer.vDisplaySupported && computer.vDisplayDriverReady)) {
-                        UiHelper.displayVdisplayConfirmationDialog(
-                                AppView.this,
-                                computer,
-                                () -> ServerHelper.doStart(AppView.this, app.app, computer, managerBinder, true),
-                                null
-                        );
-                    } else {
-                        ServerHelper.doStart(AppView.this, app.app, computer, managerBinder, prefConfig.useVirtualDisplay);
+        View slip = findViewById(R.id.rentalSlip);
+        android.view.ViewGroup.LayoutParams lp = slip.getLayoutParams();
+        int screenW = getResources().getDisplayMetrics().widthPixels;
+        lp.width = Math.min(RentalUi.dp(this, 580), screenW - RentalUi.dp(this, 32));
+        slip.setLayoutParams(lp);
+    }
+
+    private void bindShelf() {
+        if (shelfAdapter != null || appGridAdapter == null) {
+            return;
+        }
+        shelf = findViewById(R.id.rentalShelf);
+        shelfAdapter = new RentalShelfAdapter(appGridAdapter, shelf, this);
+        shelf.setAdapter(shelfAdapter);
+        shelf.setOnCaseSizeChanged(() -> {
+            shelfAdapter.notifyDataSetChanged();
+            shelf.centerOn(shelfAdapter.getSelectedPosition(), false);
+        });
+        shelfAdapter.registerAdapterDataObserver(new androidx.recyclerview.widget.RecyclerView.AdapterDataObserver() {
+            @Override
+            public void onChanged() {
+                onShelfDataChanged();
+            }
+        });
+        shelf.addOnScrollListener(new androidx.recyclerview.widget.RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrollStateChanged(@androidx.annotation.NonNull androidx.recyclerview.widget.RecyclerView rv, int newState) {
+                // Swiping browses: when the shelf settles, the centred case becomes the selection.
+                // A swipe never launches anything.
+                if (newState == androidx.recyclerview.widget.RecyclerView.SCROLL_STATE_IDLE && rv.isInTouchMode()) {
+                    int center = shelf.findCenterPosition();
+                    if (center != androidx.recyclerview.widget.RecyclerView.NO_POSITION &&
+                            center != shelfAdapter.getSelectedPosition()) {
+                        selectPosition(center, false, false);
                     }
                 }
             }
         });
-        UiHelper.applyStatusBarPadding(listView);
-        registerForContextMenu(listView);
-        listView.requestFocus();
+        onShelfDataChanged();
+    }
+
+    private AppObject selectedApp() {
+        return shelfAdapter == null ? null : shelfAdapter.getApp(shelfAdapter.getSelectedPosition());
+    }
+
+    private void onShelfDataChanged() {
+        if (shelfAdapter == null) {
+            return;
+        }
+        int count = shelfAdapter.getItemCount();
+        findViewById(R.id.rentalEmptyLibrary).setVisibility(
+                count == 0 && lastRawApplist != null && blockingLoadSpinner == null ? View.VISIBLE : View.GONE);
+        if (count == 0) {
+            shelfAdapter.setSelectedPosition(androidx.recyclerview.widget.RecyclerView.NO_POSITION);
+            refreshTicket();
+            return;
+        }
+
+        // Restore the selection by host + app ID across refreshes, streams and relaunches
+        int pos = shelfAdapter.findPositionForAppId(selectedAppId);
+        if (pos == androidx.recyclerview.widget.RecyclerView.NO_POSITION) {
+            int old = shelfAdapter.getSelectedPosition();
+            pos = Math.max(0, Math.min(count - 1, old));
+        }
+        boolean moved = pos != shelfAdapter.getSelectedPosition();
+        selectPosition(pos, moved || !shelfPositioned, false);
+        shelfPositioned = true;
+
+        View focus = getCurrentFocus();
+        if (!isSlipShowing() && (focus == null || focus == shelf ||
+                (moved && focus.getId() == R.id.rentalCaseBody))) {
+            shelf.post(this::focusSelectedCase);
+        }
+    }
+
+    private void selectPosition(int pos, boolean center, boolean smooth) {
+        AppObject app = shelfAdapter.getApp(pos);
+        if (app == null) {
+            return;
+        }
+        shelfAdapter.setSelectedPosition(pos);
+        if (selectedAppId != app.app.getAppId()) {
+            selectedAppId = app.app.getAppId();
+            getSharedPreferences(RENTAL_SHELF_PREF_FILENAME, MODE_PRIVATE)
+                    .edit().putInt(uuidString, selectedAppId).apply();
+        }
+        if (center) {
+            shelf.centerOn(pos, smooth);
+        }
+        refreshTicket();
+    }
+
+    private boolean focusSelectedCase() {
+        if (shelf == null || shelfAdapter == null) {
+            return false;
+        }
+        int pos = shelfAdapter.getSelectedPosition();
+        View body = shelf.findCaseBody(pos);
+        if (body != null) {
+            return body.requestFocus();
+        }
+        shelf.centerOn(pos, false);
+        shelf.post(() -> {
+            View b = shelf.findCaseBody(pos);
+            if (b != null) {
+                b.requestFocus();
+            }
+        });
+        return true;
+    }
+
+    /** Checkout ticket: selected title, host, active display and the correct Play / Resume action. */
+    private void refreshTicket() {
+        TextView title = findViewById(R.id.rentalTicketTitle);
+        if (title == null) {
+            return;
+        }
+        AppObject app = selectedApp();
+        String hostName = computer != null ? computer.name : getIntent().getStringExtra(NAME_EXTRA);
+        ((TextView) findViewById(R.id.rentalTicketHost)).setText(hostName);
+        ((TextView) findViewById(R.id.rentalTicketDisplay)).setText(RentalUi.displayLabel(this));
+
+        boolean running = app != null && lastRunningAppId != 0 && app.app.getAppId() == lastRunningAppId;
+        title.setText(app != null ? app.app.getAppName() : "");
+        findViewById(R.id.rentalTicketRunning).setVisibility(running ? View.VISIBLE : View.GONE);
+
+        TextView play = findViewById(R.id.rentalPlayButton);
+        play.setText(running ? R.string.rental_resume : R.string.rental_play);
+        play.setEnabled(app != null);
+        play.setAlpha(app != null ? 1f : 0.5f);
+        if (app != null) {
+            play.setContentDescription(getString(running ? R.string.rental_resume : R.string.rental_play) + " " + app.app.getAppName());
+        }
+        TextView hintPrimary = findViewById(R.id.rentalHintPrimary);
+        if (hintPrimary != null) {
+            hintPrimary.setText(running ? R.string.rental_resume : R.string.rental_play);
+        }
+    }
+
+    // --- RentalShelfAdapter.Listener ---
+
+    @Override
+    public void onCaseClicked(int position, View caseBody) {
+        if (caseBody.isInTouchMode()) {
+            // Touch: a tap selects a case. Only the Play button launches.
+            selectPosition(position, true, true);
+        } else {
+            // Controller A activates the focused game
+            selectPosition(position, true, true);
+            AppObject app = shelfAdapter.getApp(position);
+            if (app != null) {
+                activateApp(app, caseBody);
+            }
+        }
+    }
+
+    @Override
+    public void onCaseOptions(int position, View caseBody) {
+        selectPosition(position, true, true);
+        AppObject app = shelfAdapter.getApp(position);
+        if (app != null) {
+            showAppOptions(app, caseBody);
+        }
+    }
+
+    @Override
+    public void onCaseFocused(int position, View caseBody) {
+        selectPosition(position, true, true);
+    }
+
+    @Override
+    public boolean onCaseStep(int position, int direction) {
+        final int target = position + direction;
+        if (target < 0 || target >= shelfAdapter.getItemCount()) {
+            return true; // stay on the end of the shelf
+        }
+        View body = shelf.findCaseBody(target);
+        if (body != null) {
+            body.requestFocus();
+        } else {
+            shelf.centerOn(target, false);
+            shelf.post(() -> {
+                View b = shelf.findCaseBody(target);
+                if (b != null) {
+                    b.requestFocus();
+                }
+            });
+        }
+        return true;
+    }
+
+    /** Existing context actions (start on display, hide, details, shortcut, export...). */
+    private void showAppOptions(AppObject app, View view) {
+        contextApp = app;
+        if (view == null && shelf != null) {
+            view = shelf.findCaseBody(shelfAdapter.getSelectedPosition());
+        }
+        contextView = view != null ? view : shelf;
+        if (contextView == null) {
+            return;
+        }
+        registerForContextMenu(contextView);
+        openContextMenu(contextView);
+    }
+
+    /** Same decisions as the classic grid's item click, with the checkout slip as the running-session choice. */
+    private void activateApp(AppObject app, View view) {
+        if (computer == null || managerBinder == null) {
+            return;
+        }
+        contextApp = app;
+        contextView = view;
+        if (lastRunningAppId != 0) {
+            if (prefConfig.resumeWithoutConfirm && lastRunningAppId == app.app.getAppId()) {
+                ServerHelper.doStart(AppView.this, app.app, computer, managerBinder, prefConfig.useVirtualDisplay);
+            } else {
+                showSlip(app);
+            }
+        } else {
+            if (prefConfig.useVirtualDisplay && !(computer.vDisplaySupported && computer.vDisplayDriverReady)) {
+                UiHelper.displayVdisplayConfirmationDialog(
+                        AppView.this,
+                        computer,
+                        () -> ServerHelper.doStart(AppView.this, app.app, computer, managerBinder, true),
+                        null
+                );
+            } else {
+                ServerHelper.doStart(AppView.this, app.app, computer, managerBinder, prefConfig.useVirtualDisplay);
+            }
+        }
+    }
+
+    // --- shared start / resume / quit actions (used by the slip and the context menu) ---
+
+    private void startWithQuit(AppObject app, boolean withVDisplay) {
+        if (withVDisplay && !(computer.vDisplaySupported && computer.vDisplayDriverReady)) {
+            UiHelper.displayVdisplayConfirmationDialog(
+                    AppView.this,
+                    computer,
+                    () -> UiHelper.displayQuitConfirmationDialog(this,
+                            () -> ServerHelper.doStart(AppView.this, app.app, computer, managerBinder, true), null),
+                    null
+            );
+        } else {
+            // Display a confirmation dialog first
+            UiHelper.displayQuitConfirmationDialog(this,
+                    () -> ServerHelper.doStart(AppView.this, app.app, computer, managerBinder, withVDisplay), null);
+        }
+    }
+
+    private void startOrResume(AppObject app, boolean withVDisplay) {
+        if (withVDisplay && !(computer.vDisplaySupported && computer.vDisplayDriverReady)) {
+            UiHelper.displayVdisplayConfirmationDialog(
+                    AppView.this,
+                    computer,
+                    () -> ServerHelper.doStart(AppView.this, app.app, computer, managerBinder, true),
+                    null
+            );
+        } else {
+            // Resume is the same as start for us
+            ServerHelper.doStart(AppView.this, app.app, computer, managerBinder, withVDisplay);
+        }
+    }
+
+    private void quitApp(AppObject app) {
+        // Display a confirmation dialog first (existing behaviour)
+        UiHelper.displayQuitConfirmationDialog(this, () -> {
+            suspendGridUpdates = true;
+            ServerHelper.doQuit(AppView.this, computer, app.app, managerBinder, () -> {
+                // Trigger a poll immediately
+                suspendGridUpdates = false;
+                if (poller != null) {
+                    poller.pollNow();
+                }
+            });
+        }, null);
+    }
+
+    // --- checkout slip ---
+
+    private boolean isSlipShowing() {
+        View overlay = findViewById(R.id.rentalSlipOverlay);
+        return overlay != null && overlay.getVisibility() == View.VISIBLE;
+    }
+
+    private AppObject findRunningApp() {
+        for (int i = 0; i < appGridAdapter.getCount(); i++) {
+            AppObject o = (AppObject) appGridAdapter.getItem(i);
+            if (o.app.getAppId() == lastRunningAppId) {
+                return o;
+            }
+        }
+        return null;
+    }
+
+    private void showSlip(final AppObject selected) {
+        AppObject running = findRunningApp();
+        String runningName = running != null ? running.app.getAppName() : getString(R.string.rental_a_game);
+        ((TextView) findViewById(R.id.rentalSlipTitle)).setText(getString(R.string.rental_is_running, runningName));
+        ((TextView) findViewById(R.id.rentalSlipHost)).setText(computer.name);
+
+        android.widget.LinearLayout buttons = findViewById(R.id.rentalSlipButtons);
+        buttons.removeAllViews();
+        View first;
+        if (selected.app.getAppId() == lastRunningAppId) {
+            // Selected the game that is already running
+            first = addSlipButton(buttons, getString(R.string.rental_resume_game), R.drawable.rental_ic_play, () -> {
+                hideSlip();
+                startOrResume(selected, false);
+            });
+            addSlipButton(buttons, getString(R.string.rental_back_to_library), R.drawable.rental_ic_back, this::hideSlip);
+            addSlipButton(buttons, getString(R.string.rental_quit_game), R.drawable.rental_ic_power, () -> {
+                hideSlip();
+                quitApp(selected);
+            });
+        } else {
+            // A different game is running: starting this one quits the running game (with confirmation)
+            boolean vd = prefConfig.useVirtualDisplay;
+            first = addSlipButton(buttons, getString(R.string.rental_quit_and_play, selected.app.getAppName()),
+                    R.drawable.rental_ic_play, () -> {
+                        hideSlip();
+                        startWithQuit(selected, vd);
+                    });
+            addSlipButton(buttons, getString(vd ? R.string.applist_menu_quit_and_start_primarydisplay
+                            : R.string.applist_menu_quit_and_start_vdisplay),
+                    R.drawable.rental_ic_monitor, () -> {
+                        hideSlip();
+                        startWithQuit(selected, !vd);
+                    });
+            addSlipButton(buttons, getString(R.string.rental_back_to_library), R.drawable.rental_ic_back, this::hideSlip);
+            addSlipButton(buttons, getString(R.string.rental_more_options), 0, () -> {
+                hideSlip();
+                showAppOptions(selected, contextView);
+            });
+        }
+
+        View content = findViewById(R.id.rentalShelfContent);
+        if (content instanceof android.view.ViewGroup) {
+            ((android.view.ViewGroup) content).setDescendantFocusability(android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+            content.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        }
+        View overlay = findViewById(R.id.rentalSlipOverlay);
+        overlay.setAlpha(0f);
+        overlay.setVisibility(View.VISIBLE);
+        overlay.animate().alpha(1f).setDuration(150).start();
+        slipBackCallback.setEnabled(true);
+        first.requestFocus();
+    }
+
+    private View addSlipButton(android.widget.LinearLayout parent, String text, int iconRes, Runnable action) {
+        TextView b = new TextView(this, null, 0, R.style.RentalButton_Slip);
+        b.setText(text);
+        b.setContentDescription(text);
+        b.setFocusable(true);
+        b.setClickable(true);
+        int pad = RentalUi.dp(this, 18);
+        b.setPadding(pad, RentalUi.dp(this, 8), pad, RentalUi.dp(this, 8));
+        if (iconRes != 0) {
+            b.setCompoundDrawablesWithIntrinsicBounds(iconRes, 0, 0, 0);
+            b.setCompoundDrawablePadding(RentalUi.dp(this, 14));
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                b.setCompoundDrawableTintList(getResources().getColorStateList(R.color.rental_slip_button_text, getTheme()));
+            }
+        }
+        b.setOnClickListener(v -> action.run());
+        android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = RentalUi.dp(this, 10);
+        parent.addView(b, lp);
+        return b;
+    }
+
+    private void hideSlip() {
+        View overlay = findViewById(R.id.rentalSlipOverlay);
+        if (overlay == null || overlay.getVisibility() != View.VISIBLE) {
+            return;
+        }
+        overlay.setVisibility(View.GONE);
+        slipBackCallback.setEnabled(false);
+        View content = findViewById(R.id.rentalShelfContent);
+        if (content instanceof android.view.ViewGroup) {
+            ((android.view.ViewGroup) content).setDescendantFocusability(android.view.ViewGroup.FOCUS_AFTER_DESCENDANTS);
+            content.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+        }
+        // Back to library: same shelf position, same case focused
+        focusSelectedCase();
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        // Controller B closes the slip like Back
+        if (event.getKeyCode() == KeyEvent.KEYCODE_BUTTON_B && isSlipShowing()) {
+            if (event.getAction() == KeyEvent.ACTION_UP) {
+                hideSlip();
+            }
+            return true;
+        }
+        return super.dispatchKeyEvent(event);
     }
 
     public static class AppObject {

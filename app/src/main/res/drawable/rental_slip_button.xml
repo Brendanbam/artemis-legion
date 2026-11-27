@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Outline button on the checkout slip; focused/selected becomes the red primary -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape><corners android:radius="10dp" /><solid android:color="@color/rental_burgundy" />
+            <stroke android:width="2dp" android:color="@color/rental_ink" /></shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape><corners android:radius="10dp" /><solid android:color="@color/rental_red_dark" /></shape>
+    </item>
+    <item>
+        <shape><corners android:radius="10dp" /><solid android:color="#14000000" />
+            <stroke android:width="2dp" android:color="@color/rental_ink" /></shape>
+    </item>
+</selector>

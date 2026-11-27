@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Reusable cream Artemis Legion masthead with red speed stripes and an optional status pill -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rentalMasthead"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/rental_masthead_h"
+    android:background="@drawable/rental_masthead_bg"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingLeft="@dimen/rental_safe_h"
+    android:paddingRight="@dimen/rental_safe_h"
+    android:elevation="6dp">
+
+    <TextView
+        style="@style/RentalText.Display"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/rental_brand"
+        android:textSize="@dimen/rental_brand_size"
+        android:singleLine="true"
+        android:importantForAccessibility="no" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="4dp"
+        android:fontFamily="@font/rental_slab_bold_italic"
+        android:text="//"
+        android:textColor="@color/rental_red"
+        android:textSize="@dimen/rental_brand_size"
+        android:importantForAccessibility="no" />
+
+    <TextView
+        style="@style/RentalText.Label"
+        android:id="@+id/rentalTagline"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="10dp"
+        android:text="@string/rental_tagline"
+        android:textColor="@color/rental_ink"
+        android:singleLine="true" />
+
+    <View
+        android:layout_width="0dp"
+        android:layout_height="14dp"
+        android:layout_marginLeft="14dp"
+        android:layout_marginRight="14dp"
+        android:layout_weight="1"
+        android:background="@drawable/rental_speed_stripes" />
+
+    <!-- "● Main PC • TV" status pill -->
+    <TextView
+        android:id="@+id/rentalStatusPill"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/rental_pill_bg"
+        android:drawablePadding="8dp"
+        android:fontFamily="@font/rental_slab_bold"
+        android:gravity="center_vertical"
+        android:maxWidth="320dp"
+        android:ellipsize="end"
+        android:paddingLeft="14dp"
+        android:paddingTop="6dp"
+        android:paddingRight="16dp"
+        android:paddingBottom="6dp"
+        android:singleLine="true"
+        android:textColor="@color/rental_cream"
+        android:textSize="18sp"
+        android:visibility="gone" />
+</LinearLayout>

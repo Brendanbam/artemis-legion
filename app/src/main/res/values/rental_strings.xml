@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rental_brand" translatable="false">Artemis Legion</string>
+    <string name="rental_tagline">PC GAME STREAMING</string>
+    <string name="rental_shelf_title">Friday Night Rentals</string>
+    <string name="rental_choose_pc">Choose a PC</string>
+    <string name="rental_stamp">ARTEMIS LEGION\nVIDEO GAME RENTAL</string>
+    <string name="rental_est">EST. 1988</string>
+    <string name="rental_sticker">ARTEMIS\nLEGION\nRENTAL</string>
+    <string name="rental_now_browsing">NOW BROWSING</string>
+    <string name="rental_stream_from">STREAM FROM</string>
+    <string name="rental_display">DISPLAY</string>
+    <string name="rental_now_playing">NOW PLAYING</string>
+    <string name="rental_play">Play</string>
+    <string name="rental_resume">Resume</string>
+    <string name="rental_open_library">Open library</string>
+    <string name="rental_add_pc">+ Add PC</string>
+    <string name="rental_settings">Settings</string>
+    <string name="rental_help">Help</string>
+    <string name="rental_pc_hint">Stream games from a selected PC on this device.</string>
+    <string name="rental_no_pc_hint">Searching your network. Start Apollo on your PC, or choose Add PC.</string>
+    <string name="rental_pc_online">Online</string>
+    <string name="rental_pc_offline">Offline</string>
+    <string name="rental_pc_checking">Checking…</string>
+    <string name="rental_pc_locked">Not paired</string>
+    <string name="rental_pc_in_game">Online · in game</string>
+    <string name="rental_pc_action_open">Open library</string>
+    <string name="rental_pc_action_pair">Pair PC</string>
+    <string name="rental_pc_action_wake">Wake / options</string>
+    <string name="rental_hint_browse">Browse</string>
+    <string name="rental_hint_browse_games">Browse Games</string>
+    <string name="rental_hint_back">Back</string>
+    <string name="rental_hint_options">Options</string>
+    <string name="rental_hint_select">Select</string>
+    <string name="rental_empty_library">This PC isn\'t sharing any games yet. Add apps in Apollo, then come back.</string>
+    <string name="rental_is_running">%1$s is running</string>
+    <string name="rental_resume_game">Resume game</string>
+    <string name="rental_back_to_library">Back to library</string>
+    <string name="rental_quit_game">Quit game</string>
+    <string name="rental_quit_and_play">Quit and play %1$s</string>
+    <string name="rental_more_options">More options…</string>
+    <string name="rental_a_game">A game</string>
+    <string name="rental_profile_suffix">%1$s profile</string>
+    <string name="rental_case_desc">%1$s game case</string>
+    <string name="rental_case_desc_running">%1$s game case, running</string>
+    <string name="rental_pc_card_desc">%1$s, %2$s</string>
+    <string name="rental_display_tablet">Tablet</string>
+    <string name="rental_display_tv">TV</string>
+    <string name="rental_display_glasses">Glasses</string>
+    <string name="rental_preview_fixture">PREVIEW FIXTURE</string>
+</resources>

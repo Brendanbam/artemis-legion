@@ -70,6 +70,15 @@ public class StreamSettings extends AppCompatActivity {
     private int previousDisplayPixelCount;
 
     private SettingsFragment prefsFragment;
+    com.limelight.rentals.RentalBinder rentalBinder;
+
+    @Override
+    public boolean dispatchKeyEvent(android.view.KeyEvent event) {
+        if (rentalBinder != null && rentalBinder.handleKey(event)) {
+            return true;
+        }
+        return super.dispatchKeyEvent(event);
+    }
 
     // HACK for Android 9
     static DisplayCutout displayCutoutP;
@@ -98,6 +107,9 @@ public class StreamSettings extends AppCompatActivity {
         UiHelper.setLocale(this);
 
         setContentView(R.layout.activity_stream_settings);
+
+        // Friday Night Rentals: the equipment binder around the unchanged settings fragment
+        rentalBinder = new com.limelight.rentals.RentalBinder(this);
 
 //        UiHelper.notifyNewRootView(this);
     }
@@ -325,6 +337,14 @@ public class StreamSettings extends AppCompatActivity {
 
         public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState, boolean unused) {
             return super.onCreateView(inflater, container, savedInstanceState);
+        }
+
+        @Override
+        public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
+            super.onViewCreated(view, savedInstanceState);
+            if (getActivity() instanceof StreamSettings && ((StreamSettings) getActivity()).rentalBinder != null) {
+                ((StreamSettings) getActivity()).rentalBinder.attach(this);
+            }
         }
 
         @Override
